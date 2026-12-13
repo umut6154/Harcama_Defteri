@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Pencil, Trash2, Cloud, Download, Upload, CircleDot, Plus, TrendingUp, TrendingDown, Wallet } from 'lucide-react';
+import { Pencil, Trash2, Cloud, Download, Upload, CircleDot, Plus, TrendingUp, TrendingDown, Wallet, UserPlus, ChevronDown, X } from 'lucide-react';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import { initializeApp, getApps, getApp } from 'firebase/app';
@@ -43,11 +43,16 @@ const CATEGORIES = {
     { name: 'Diğer', icon: '📦' },
   ],
   gelir: [
-    { name: 'Burs/Harçlık', icon: '🎓' },
+    { name: 'Harçlık', icon: '👛' },
+    { name: 'Burs', icon: '🎓' },
     { name: 'Maaş', icon: '💼' },
+    { name: 'Hediye', icon: '🎁' },
+    { name: 'Borç İadesi', icon: '🤝' },
     { name: 'Diğer Gelir', icon: '💵' },
   ],
 };
+// Eski kayıtlarda kalan, artık listede olmayan kategoriler (görünmeye devam eder)
+const LEGACY_CATEGORIES = { gelir: [{ name: 'Burs/Harçlık', icon: '🎓' }], gider: [] };
 const CAT_COLORS = {
   'Yemek': '#ff7a1a',
   'Market': '#14b8d4',
@@ -58,12 +63,16 @@ const CAT_COLORS = {
   'Ulaşım': '#f5b700',
   'Diğer': '#7c83c9',
   'Burs/Harçlık': '#2f9bff',
+  'Harçlık': '#10b981',
+  'Burs': '#2f9bff',
   'Maaş': '#6a7cff',
+  'Hediye': '#ec4899',
+  'Borç İadesi': '#8b5cf6',
   'Diğer Gelir': '#5bc8f5',
 };
 const colorOf = (name) => CAT_COLORS[name] || '#7c83c9';
-const ALL_CATEGORIES = [...CATEGORIES.gider, ...CATEGORIES.gelir];
-const iconOf = (name) => ALL_CATEGORIES.find((c) => c.name === name)?.icon || '📦';
+const ALL_CATEGORIES = [...CATEGORIES.gider, ...CATEGORIES.gelir, ...LEGACY_CATEGORIES.gelir];
+const iconOf = (name, type) => ALL_CATEGORIES.find((c) => c.name === name)?.icon || (type === 'gelir' ? '💵' : '📦');
 const MONTHS = {
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -83,7 +92,7 @@ const STR = {
     noRec: 'Bu ay için kayıt yok', startMonth: (m) => `İlk gelir ya da giderini ekleyerek ${m} ayını başlat.`, addFirst: 'İlk kaydı ekle',
     logout: 'Çıkış yap', login: 'Google ile giriş', exp: 'Yedek indir', imp: 'Yedek yükle', initBal: 'Başlangıç bakiyesi',
     newRec: 'Yeni kayıt', editRec: '✏️ Kaydı düzenle', newRecT: '✨ Yeni kayıt', expense: 'Gider', income: 'Gelir',
-    amount: 'Tutar (₺)', category: 'Kategori', date: 'Tarih', desc: 'Açıklama', optional: 'İsteğe bağlı', cancel: 'Vazgeç', save: 'Kaydet', ok: 'Tamam',
+    amount: 'Tutar (₺)', category: 'Kategori', incomeCat: 'Neden geldi?', from: 'Kimden geldi?', noPerson: 'Seçilmedi', people: 'Kişilerim', addPerson: 'Kişi ekle', newPerson: '👤 Yeni kişi', editPerson: '👤 Kişiyi düzenle', pName: 'İsim', pNamePh: 'Örn. Sadiye teyze', branches: 'Dallar (neden para gönderir?)', branchPh: 'Yeni dal, örn. Bayram harçlığı', addBtn: 'Ekle', quick: 'Hızlı ekle:', peopleEmpty: 'Para gönderen kişileri ekle (örn. Sadiye teyze), her birine harçlık, burs gibi dallar tanımla.', thisMonth: 'Bu ay', total: 'Toplam', noPersonRec: 'Bu kişiden henüz gelir yok.', delPersonAsk: (n) => `${n} silinsin mi? Bu kişiden gelen kayıtlar silinmez, sadece kişiyle bağlantıları kalkar.`, needName: 'Lütfen bir isim yaz.', removeBranch: 'Dalı kaldır', fromChip: (n) => n, date: 'Tarih', desc: 'Açıklama', optional: 'İsteğe bağlı', cancel: 'Vazgeç', save: 'Kaydet', ok: 'Tamam',
     edit: 'Düzenle', del: 'Sil', dayN: (n) => `${n}. gün`, langBtn: 'Dili değiştir',
     delAsk: (d, t, a) => `${d} - ${t} - ${a} ₺ silinsin mi?`,
     initPrompt: 'Başlangıç bakiyesi (₺):',
@@ -108,7 +117,7 @@ const STR = {
     noRec: 'No records this month', startMonth: (m) => `Add your first income or expense to start ${m}.`, addFirst: 'Add first record',
     logout: 'Sign out', login: 'Sign in with Google', exp: 'Download backup', imp: 'Upload backup', initBal: 'Starting balance',
     newRec: 'New record', editRec: '✏️ Edit record', newRecT: '✨ New record', expense: 'Expense', income: 'Income',
-    amount: 'Amount (₺)', category: 'Category', date: 'Date', desc: 'Description', optional: 'Optional', cancel: 'Cancel', save: 'Save', ok: 'OK',
+    amount: 'Amount (₺)', category: 'Category', incomeCat: 'Reason', from: 'From whom', noPerson: 'Not selected', people: 'My people', addPerson: 'Add person', newPerson: '👤 New person', editPerson: '👤 Edit person', pName: 'Name', pNamePh: 'e.g. Aunt Sadiye', branches: 'Branches (why do they send money?)', branchPh: 'New branch, e.g. Holiday money', addBtn: 'Add', quick: 'Quick add:', peopleEmpty: 'Add the people who send you money (e.g. Aunt Sadiye) and give each one branches like allowance or scholarship.', thisMonth: 'This month', total: 'Total', noPersonRec: 'No income from this person yet.', delPersonAsk: (n) => `Delete ${n}? Records from this person are kept; only their link to the person is removed.`, needName: 'Please enter a name.', removeBranch: 'Remove branch', fromChip: (n) => `from ${n}`, date: 'Date', desc: 'Description', optional: 'Optional', cancel: 'Cancel', save: 'Save', ok: 'OK',
     edit: 'Edit', del: 'Delete', dayN: (n) => `Day ${n}`, langBtn: 'Change language',
     delAsk: (d, t, a) => `Delete ${d} - ${t} - ${a} ₺?`,
     initPrompt: 'Starting balance (₺):',
@@ -123,7 +132,7 @@ const STR = {
     loginFail: (c) => `Could not sign in (${c})`,
     outSynced: 'Signing out clears the records on this device; they stay saved in your account. Continue?',
     outUnsynced: '⚠ Your records are not synced to the cloud! If you sign out, the records on this device will be permanently deleted. Download a backup first. Sign out anyway?',
-    cats: { 'Yemek': 'Food', 'Market': 'Groceries', 'Yurt/KYK': 'Dorm/KYK', 'Abonelik': 'Subscriptions', 'Eğlence': 'Entertainment', 'Kişisel Bakım': 'Personal Care', 'Ulaşım': 'Transport', 'Diğer': 'Other', 'Burs/Harçlık': 'Scholarship/Allowance', 'Maaş': 'Salary', 'Diğer Gelir': 'Other Income' },
+    cats: { 'Yemek': 'Food', 'Market': 'Groceries', 'Yurt/KYK': 'Dorm/KYK', 'Abonelik': 'Subscriptions', 'Eğlence': 'Entertainment', 'Kişisel Bakım': 'Personal Care', 'Ulaşım': 'Transport', 'Diğer': 'Other', 'Burs/Harçlık': 'Scholarship/Allowance', 'Harçlık': 'Allowance', 'Burs': 'Scholarship', 'Maaş': 'Salary', 'Hediye': 'Gift', 'Borç İadesi': 'Debt Repayment', 'Diğer Gelir': 'Other Income' },
   },
 };
 let curLang = 'tr';
@@ -131,6 +140,7 @@ const catLabel = (name) => STR[curLang].cats[name] || name;
 
 /* ---------- Yardımcılar ---------- */
 const pad = (n) => String(n).padStart(2, '0');
+const newId = () => Date.now().toString();
 const todayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -213,7 +223,8 @@ const cleanCat = (raw, type) => {
   const list = CATEGORIES[type].map((c) => c.name);
   const t = String(raw || '').replace(/[^\p{L}\p{N}/ ]/gu, '').trim().toLocaleLowerCase('tr');
   const hit = list.find((n) => n.toLocaleLowerCase('tr') === t) || ALL_CATEGORIES.find((c) => c.name.toLocaleLowerCase('tr') === t)?.name;
-  if (hit && list.includes(hit)) return hit;
+  if (hit && (list.includes(hit) || LEGACY_CATEGORIES[type].some((c) => c.name === hit))) return hit;
+  if (type === 'gelir' && String(raw || '').trim()) return String(raw).trim(); // kişiye özel dal adı
   return type === 'gelir' ? 'Diğer Gelir' : 'Diğer';
 };
 const normalizeBackup = (parsed) => {
@@ -243,6 +254,8 @@ const normalizeBackup = (parsed) => {
         category: cleanCat(pick(o, ['category', 'kategori', 'cat']), type),
         date,
         description: String(pick(o, ['description', 'aciklama', 'açıklama', 'note', 'not', 'title', 'name', 'baslik']) ?? '').trim(),
+        ...(type === 'gelir' && pick(o, ['from', 'kimden', 'sender', 'source', 'payer']) ? { from: String(pick(o, ['from', 'kimden', 'sender', 'source', 'payer'])).trim() } : {}),
+        ...(type === 'gelir' && pick(o, ['personId']) ? { personId: String(pick(o, ['personId'])) } : {}),
       };
     })
     .filter(Boolean);
@@ -364,6 +377,38 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk-item:hover .hk-ico { transform: scale(1.15) rotate(-8deg); }
 .hk-item-t { min-width: 0; }
 .hk-item-t b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Kişilerim */
+.hk-people-add { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, var(--d1), var(--d2)); box-shadow: 0 8px 18px rgba(80,60,160,.22); transition: transform .2s; }
+.hk-people-add:hover { transform: translateY(-2px); }
+.hk-people-add svg { width: 16px; height: 16px; }
+.hk-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.hk-person { background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 8px 22px rgba(80,60,160,.1); }
+.hk-person-top { display: flex; align-items: center; gap: 12px; }
+.hk-person-av { width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; background: linear-gradient(135deg, var(--d1), var(--d3)); }
+.hk-person-name { flex: 1; min-width: 0; }
+.hk-person-name b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-person-name small { font-size: 12px; color: var(--mute); }
+.hk-person-name small strong { color: var(--ink); white-space: nowrap; }
+.hk-person-br { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hk-person-br span { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: var(--c); background: var(--cs); }
+.hk-person-tog { width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 4px; border: 0; background: #f7f4ff; color: #5b3df0; font-size: 12px; font-weight: 700; padding: 7px; border-radius: 12px; cursor: pointer; }
+.hk-person-tog svg { width: 15px; height: 15px; transition: transform .2s; }
+.hk-person-tog.open svg { transform: rotate(180deg); }
+.hk-person-recs { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.hk-person-rec { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; padding: 7px 10px; border-radius: 12px; background: #faf8ff; }
+.hk-person-rec span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mute); }
+.hk-person-rec span em { font-style: normal; color: var(--ink); font-weight: 600; }
+.hk-person-rec b { flex-shrink: 0; color: color-mix(in srgb, var(--d1) 70%, #000); }
+.hk-people-empty { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; background: rgba(255,255,255,.85); border: 2px dashed #d8cbff; font-size: 13px; color: var(--mute); line-height: 1.5; }
+.hk-brow { display: flex; gap: 8px; align-items: center; }
+.hk-brow .hk-input { flex: 1; min-width: 0; }
+.hk-brow-x { flex-shrink: 0; width: 40px; height: 40px; border: 0; border-radius: 12px; background: #ffe9ee; color: #e11d48; display: grid; place-items: center; cursor: pointer; }
+.hk-brow-x svg { width: 16px; height: 16px; }
+.hk-brow-add { flex-shrink: 0; padding: 0 16px; height: 44px; border: 0; border-radius: 14px; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; background: linear-gradient(135deg, var(--d1), var(--d2)); }
+.hk-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--mute); }
+.hk-quick button { border: 0; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; background: #f1eeff; color: #5b3df0; }
+.hk-item-tags { display: flex; flex-wrap: wrap; gap: 0 5px; }
+.hk-item-t small.from { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #4b4a7a; background: #f1eeff; }
 .hk-item-t small { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--c); background: var(--cs); padding: 2px 9px; border-radius: 999px; }
 .hk-item-r { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .hk-amt { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 5px 12px; border-radius: 999px; }
@@ -508,6 +553,10 @@ export default function App() {
   const [category, setCategory] = useState(CATEGORIES.gider[0].name);
   const [date, setDate] = useState(todayStr());
   const [description, setDescription] = useState('');
+  const [personId, setPersonId] = useState('');
+  const [people, setPeople] = useState(() => readJSON('hk_people', []));
+  const [pEdit, setPEdit] = useState(null); // kişi düzenleme penceresi
+  const [openPerson, setOpenPerson] = useState(null);
   const fileRef = useRef(null);
   const hoverIdx = useRef(null);
   const ptrY = useRef(-1); // grafikte imlecin/parmağın dikey konumu
@@ -523,6 +572,7 @@ export default function App() {
   const uiPrompt = (message, value = '') => ask({ kind: 'prompt', message, value: String(value) });
 
   useEffect(() => localStorage.setItem('hk_transactions', JSON.stringify(transactions)), [transactions]);
+  useEffect(() => localStorage.setItem('hk_people', JSON.stringify(people)), [people]);
   useEffect(() => {
     const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff7a1a'/><stop offset='.5' stop-color='#ff4d8d'/><stop offset='1' stop-color='#9b5cff'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(#g)'/><text x='32' y='45' font-size='38' font-weight='800' text-anchor='middle' fill='#fff' font-family='Segoe UI,Arial,sans-serif'>₺</text><circle cx='51' cy='13' r='5' fill='#ffd25e'/></svg>";
     let link = document.querySelector("link[rel~='icon']");
@@ -574,17 +624,25 @@ export default function App() {
         const data = snap.exists() ? snap.data() : null;
         const remoteList = Array.isArray(data?.transactions) ? data.transactions : [];
         const remoteBalance = typeof data?.initialBalance === 'number' ? data.initialBalance : null;
+        const remotePeople = Array.isArray(data?.people) ? data.people : null;
         if (first) {
           first = false;
           const known = localStorage.getItem('hk_synced_uid') === user.uid;
           if (known && data) {
             setTransactions(remoteList);
-            lastRemote.current = JSON.stringify({ transactions: remoteList, initialBalance: remoteBalance ?? 0 });
+            if (remotePeople) setPeople(remotePeople);
+            lastRemote.current = JSON.stringify({ transactions: remoteList, initialBalance: remoteBalance ?? 0, people: remotePeople ?? [] });
           } else {
             setTransactions((local) => {
               const ids = new Set(remoteList.map((t) => t.id));
               return [...remoteList, ...local.filter((t) => !ids.has(t.id))];
             });
+            if (remotePeople) {
+              setPeople((local) => {
+                const ids = new Set(remotePeople.map((x) => x.id));
+                return [...remotePeople, ...local.filter((x) => !ids.has(x.id))];
+              });
+            }
             lastRemote.current = null;
           }
           localStorage.setItem('hk_synced_uid', user.uid);
@@ -594,11 +652,12 @@ export default function App() {
           return;
         }
         const bal = remoteBalance ?? 0;
-        const json = JSON.stringify({ transactions: remoteList, initialBalance: bal });
+        const json = JSON.stringify({ transactions: remoteList, initialBalance: bal, people: remotePeople ?? [] });
         if (json === lastRemote.current) return;
         lastRemote.current = json;
         setTransactions(remoteList);
         setInitialBalance(bal);
+        setPeople(remotePeople ?? []);
       },
       () => setSyncState('error')
     );
@@ -609,11 +668,11 @@ export default function App() {
     if (!user || !cloudReady.current) return;
     const db = getFirebaseDb();
     if (!db) return;
-    const json = JSON.stringify({ transactions, initialBalance });
+    const json = JSON.stringify({ transactions, initialBalance, people });
     if (json === lastRemote.current) return;
     lastRemote.current = json;
-    setDoc(doc(db, 'users', user.uid), { transactions, initialBalance, updatedAt: Date.now() }).catch(() => setSyncState('error'));
-  }, [transactions, initialBalance, user]);
+    setDoc(doc(db, 'users', user.uid), { transactions, initialBalance, people, updatedAt: Date.now() }).catch(() => setSyncState('error'));
+  }, [transactions, initialBalance, people, user]);
 
   const sum = (list, t) => list.filter((x) => x.type === t).reduce((a, x) => a + parseFloat(x.amount), 0);
   const currentBalance = initialBalance + sum(transactions, 'gelir') - sum(transactions, 'gider');
@@ -717,12 +776,93 @@ export default function App() {
     return groups;
   }, [monthly]);
 
+  /* ---------- Kişilerim ---------- */
+  const personOf = (id) => people.find((x) => x.id === id);
+  const senderName = (t) => (t.personId && personOf(t.personId)?.name) || t.from || '';
+  const selPerson = type === 'gelir' ? personOf(personId) : null;
+  const reasonOptions = (() => {
+    let list = selPerson && selPerson.branches.length
+      ? [...selPerson.branches, ...(selPerson.branches.includes('Diğer Gelir') ? [] : ['Diğer Gelir'])].map((n) => ({ name: n, icon: iconOf(n, 'gelir') }))
+      : [...CATEGORIES[type]];
+    if (category && !list.some((c) => c.name === category)) list = [...list, { name: category, icon: iconOf(category, type) }];
+    return list;
+  })();
+  const firstReason = (p) => (p && p.branches.length ? p.branches[0] : CATEGORIES.gelir[0].name);
+
+  const peopleStats = useMemo(() => people.map((p) => {
+    const recs = transactions.filter((t) => t.type === 'gelir' && t.personId === p.id).sort((a, b) => b.date.localeCompare(a.date));
+    const byBranch = {};
+    recs.forEach((t) => { byBranch[t.category] = (byBranch[t.category] || 0) + parseFloat(t.amount); });
+    return {
+      p,
+      recs,
+      total: recs.reduce((a, t) => a + parseFloat(t.amount), 0),
+      month: recs.filter((t) => t.date.startsWith(selectedMonth)).reduce((a, t) => a + parseFloat(t.amount), 0),
+      byBranch,
+    };
+  }), [people, transactions, selectedMonth]);
+
+  const openPersonEditor = (p, fromForm = false) => setPEdit({
+    id: p?.id || null,
+    name: p?.name || '',
+    rows: (p?.branches || []).map((b) => ({ old: b, name: b })),
+    add: '',
+    fromForm,
+  });
+  const addBranch = (name) => {
+    const n = String(name ?? pEdit.add).trim();
+    if (!n) return;
+    if (pEdit.rows.some((r) => r.name.trim().toLocaleLowerCase('tr') === n.toLocaleLowerCase('tr'))) { setPEdit({ ...pEdit, add: '' }); return; }
+    setPEdit({ ...pEdit, rows: [...pEdit.rows, { old: null, name: n }], add: '' });
+  };
+  const savePerson = () => {
+    const name = pEdit.name.trim();
+    if (!name) { uiAlert(T.needName); return; }
+    const pending = pEdit.add.trim();
+    const rows = pending ? [...pEdit.rows, { old: null, name: pending }] : pEdit.rows;
+    const seen = new Set();
+    const branches = [];
+    rows.forEach((r) => {
+      const n = r.name.trim();
+      const k = n.toLocaleLowerCase('tr');
+      if (n && !seen.has(k)) { seen.add(k); branches.push(n); }
+    });
+    const id = pEdit.id || `p${newId()}`;
+    if (pEdit.id) {
+      const renames = {};
+      rows.forEach((r) => { if (r.old && r.name.trim() && r.old !== r.name.trim()) renames[r.old] = r.name.trim(); });
+      setPeople((prev) => prev.map((x) => (x.id === id ? { ...x, name, branches } : x)));
+      setTransactions((prev) => prev.map((t) => (t.personId === id ? { ...t, from: name, category: renames[t.category] || t.category } : t)));
+      if (personId === id && renames[category]) setCategory(renames[category]);
+    } else {
+      setPeople((prev) => [...prev, { id, name, branches }]);
+    }
+    if (pEdit.fromForm) {
+      setPersonId(id);
+      setCategory(branches[0] || CATEGORIES.gelir[0].name);
+    }
+    setPEdit(null);
+  };
+  const deletePerson = async (p) => {
+    if (!(await uiConfirm(T.delPersonAsk(p.name)))) return;
+    setPeople((prev) => prev.filter((x) => x.id !== p.id));
+    setTransactions((prev) => prev.map((t) => {
+      if (t.personId !== p.id) return t;
+      const rest = { ...t, from: t.from || p.name };
+      delete rest.personId;
+      return rest;
+    }));
+    if (personId === p.id) setPersonId('');
+    setPEdit(null);
+  };
+
   const openNew = () => {
     setEditingId(null);
     setType('gider');
     setCategory(CATEGORIES.gider[0].name);
     setAmount('');
     setDescription('');
+    setPersonId('');
     setDate(todayStr());
     setIsModalOpen(true);
   };
@@ -732,13 +872,18 @@ export default function App() {
     setEditingId(null);
     setAmount('');
     setDescription('');
+    setPersonId('');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const val = parseFloat(amount);
     if (!val || val <= 0) return;
-    const entry = { id: editingId || Date.now().toString(), type, amount: val, category, date, description: description.trim() };
+    const entry = { id: editingId || newId(), type, amount: val, category, date, description: description.trim() };
+    if (type === 'gelir' && selPerson) {
+      entry.personId = selPerson.id;
+      entry.from = selPerson.name;
+    }
     setTransactions((prev) => (editingId ? prev.map((t) => (t.id === editingId ? entry : t)) : [entry, ...prev]));
     if (!date.startsWith(selectedMonth)) setSelectedMonth(date.slice(0, 7));
     closeModal();
@@ -751,6 +896,7 @@ export default function App() {
     setCategory(item.category);
     setDate(item.date);
     setDescription(item.description || '');
+    setPersonId(item.personId && personOf(item.personId) ? item.personId : '');
     setIsModalOpen(true);
   };
 
@@ -760,7 +906,7 @@ export default function App() {
   };
 
   const exportBackup = () => {
-    const blob = new Blob([JSON.stringify({ initialBalance, transactions }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ initialBalance, transactions, people }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `hesap_kitap_yedek_${todayStr()}.json`;
@@ -785,6 +931,11 @@ export default function App() {
         if (transactions.length > 0 && !(await uiConfirm(T.replaceAsk(transactions.length, list.length)))) return;
         setTransactions(list);
         if (typeof initial === 'number') setInitialBalance(initial);
+        if (Array.isArray(parsed?.people)) {
+          setPeople(parsed.people
+            .filter((x) => x && x.id && x.name)
+            .map((x) => ({ id: String(x.id), name: String(x.name), branches: Array.isArray(x.branches) ? x.branches.map(String) : [] })));
+        }
         const months = [...new Set(list.map((t) => t.date.slice(0, 7)))].sort().reverse();
         if (!months.includes(selectedMonth)) setSelectedMonth(months[0]);
         uiAlert(T.imported(list.length));
@@ -837,6 +988,7 @@ export default function App() {
     } finally {
       setTransactions([]);
       setInitialBalance(0);
+      setPeople([]);
       setUser(null);
     }
   };
@@ -940,6 +1092,59 @@ export default function App() {
         </section>
 
         <section>
+          <div className="hk-sumhead">
+            <h2>{T.people}</h2>
+            <button type="button" className="hk-people-add" onClick={() => openPersonEditor(null)}><UserPlus /> {T.addPerson}</button>
+          </div>
+          {people.length === 0 ? (
+            <div className="hk-people-empty">
+              <span className="hk-person-av">👤</span>
+              <span>{T.peopleEmpty}</span>
+            </div>
+          ) : (
+            <div className="hk-people">
+              {peopleStats.map(({ p, recs, total, month, byBranch }) => {
+                const open = openPerson === p.id;
+                return (
+                  <div className="hk-person" key={p.id}>
+                    <div className="hk-person-top">
+                      <span className="hk-person-av">{p.name.trim().charAt(0).toLocaleUpperCase('tr')}</span>
+                      <div className="hk-person-name">
+                        <b>{p.name}</b>
+                        <small>{T.thisMonth}: <strong>{fmt(month)} ₺</strong> · {T.total}: <strong>{fmt(total)} ₺</strong></small>
+                      </div>
+                      <button className="hk-icon-btn" onClick={() => openPersonEditor(p)} aria-label={T.edit}><Pencil /></button>
+                      <button className="hk-icon-btn del" onClick={() => deletePerson(p)} aria-label={T.del}><Trash2 /></button>
+                    </div>
+                    {(p.branches.length > 0 || Object.keys(byBranch).length > 0) && (
+                      <div className="hk-person-br">
+                        {[...new Set([...p.branches, ...Object.keys(byBranch)])].map((b) => (
+                          <span key={b} style={catVars(b)}>{iconOf(b, 'gelir')} {catLabel(b)}{byBranch[b] ? ` · ${fmt(byBranch[b])} ₺` : ''}</span>
+                        ))}
+                      </div>
+                    )}
+                    <button type="button" className={`hk-person-tog ${open ? 'open' : ''}`} onClick={() => setOpenPerson(open ? null : p.id)}>
+                      {recs.length} {lang === 'en' ? 'records' : 'kayıt'} <ChevronDown />
+                    </button>
+                    {open && (
+                      <div className="hk-person-recs">
+                        {recs.length === 0 && <p className="hk-empty">{T.noPersonRec}</p>}
+                        {recs.map((t) => (
+                          <div className="hk-person-rec" key={t.id}>
+                            <span>{trDate(t.date)} · <em>{catLabel(t.category)}</em>{t.description ? ` · ${t.description}` : ''}</span>
+                            <b>+{fmt(t.amount)} ₺</b>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section>
           {grouped.length === 0 && (
             <div className="hk-none">
               <span className="hk-none-ico"><Wallet /></span>
@@ -957,10 +1162,13 @@ export default function App() {
                   return (
                     <div className="hk-item" key={item.id} style={catVars(item.category)}>
                       <div className="hk-item-l">
-                        <span className="hk-ico">{iconOf(item.category)}</span>
+                        <span className="hk-ico">{iconOf(item.category, item.type)}</span>
                         <div className="hk-item-t">
                           <b>{item.description || catLabel(item.category)}</b>
-                          <small>{catLabel(item.category)}</small>
+                          <span className="hk-item-tags">
+                            <small>{catLabel(item.category)}</small>
+                            {income && senderName(item) && <small className="from">👤 {T.fromChip(senderName(item))}</small>}
+                          </span>
                         </div>
                       </div>
                       <div className="hk-item-r">
@@ -996,8 +1204,8 @@ export default function App() {
               <h3>{editingId ? T.editRec : T.newRecT}</h3>
               <form className="hk-form" onSubmit={handleSubmit}>
                 <div className="hk-two">
-                  <button type="button" className={`hk-type ${type === 'gider' ? 'on-out' : ''}`} onClick={() => { setType('gider'); setCategory(CATEGORIES.gider[0].name); }}>{T.expense}</button>
-                  <button type="button" className={`hk-type ${type === 'gelir' ? 'on-in' : ''}`} onClick={() => { setType('gelir'); setCategory(CATEGORIES.gelir[0].name); }}>{T.income}</button>
+                  <button type="button" className={`hk-type ${type === 'gider' ? 'on-out' : ''}`} onClick={() => { setType('gider'); setPersonId(''); setCategory(CATEGORIES.gider[0].name); }}>{T.expense}</button>
+                  <button type="button" className={`hk-type ${type === 'gelir' ? 'on-in' : ''}`} onClick={() => { setType('gelir'); setCategory(firstReason(personOf(personId))); }}>{T.income}</button>
                 </div>
 
                 <label className="hk-label">
@@ -1005,10 +1213,30 @@ export default function App() {
                   <input className="hk-input" type="number" inputMode="decimal" step="0.01" min="0" required autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
                 </label>
 
+                {type === 'gelir' && (
+                  <label className="hk-label">
+                    <span>{T.from}</span>
+                    <select
+                      className="hk-input"
+                      value={personId}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (v === '__new') { openPersonEditor(null, true); return; }
+                        setPersonId(v);
+                        setCategory(firstReason(personOf(v)));
+                      }}
+                    >
+                      <option value="">{T.noPerson}</option>
+                      {people.map((x) => <option key={x.id} value={x.id}>👤 {x.name}</option>)}
+                      <option value="__new">➕ {T.addPerson}…</option>
+                    </select>
+                  </label>
+                )}
+
                 <label className="hk-label">
-                  <span>{T.category}</span>
+                  <span>{type === 'gelir' ? T.incomeCat : T.category}</span>
                   <select className="hk-input" value={category} onChange={(e) => setCategory(e.target.value)}>
-                    {CATEGORIES[type].map((c) => (
+                    {reasonOptions.map((c) => (
                       <option key={c.name} value={c.name}>{c.icon} {catLabel(c.name)}</option>
                     ))}
                   </select>
@@ -1029,6 +1257,54 @@ export default function App() {
                   <button type="submit" className="hk-save">{T.save}</button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+        {pEdit && (
+          <div className="hk-overlay top" onClick={() => setPEdit(null)}>
+            <div className="hk-modal" onClick={(e) => e.stopPropagation()}>
+              <h3>{pEdit.id ? T.editPerson : T.newPerson}</h3>
+              <div className="hk-form">
+                <label className="hk-label">
+                  <span>{T.pName}</span>
+                  <input className="hk-input" autoFocus value={pEdit.name} onChange={(e) => setPEdit({ ...pEdit, name: e.target.value })} placeholder={T.pNamePh} />
+                </label>
+                <div className="hk-label">
+                  <span>{T.branches}</span>
+                  <div className="hk-form" style={{ gap: 8 }}>
+                    {pEdit.rows.map((r, i) => (
+                      <div className="hk-brow" key={i}>
+                        <input
+                          className="hk-input"
+                          value={r.name}
+                          onChange={(e) => setPEdit({ ...pEdit, rows: pEdit.rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })}
+                        />
+                        <button type="button" className="hk-brow-x" aria-label={T.removeBranch} onClick={() => setPEdit({ ...pEdit, rows: pEdit.rows.filter((_, j) => j !== i) })}><X /></button>
+                      </div>
+                    ))}
+                    <div className="hk-brow">
+                      <input
+                        className="hk-input"
+                        value={pEdit.add}
+                        placeholder={T.branchPh}
+                        onChange={(e) => setPEdit({ ...pEdit, add: e.target.value })}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBranch(); } }}
+                      />
+                      <button type="button" className="hk-brow-add" onClick={() => addBranch()}>{T.addBtn}</button>
+                    </div>
+                    <div className="hk-quick">
+                      {T.quick}
+                      {CATEGORIES.gelir.filter((c) => !pEdit.rows.some((r) => r.name.trim() === c.name)).map((c) => (
+                        <button type="button" key={c.name} onClick={() => addBranch(c.name)}>{c.icon} {catLabel(c.name)}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="hk-two">
+                  <button type="button" className="hk-cancel" onClick={() => setPEdit(null)}>{T.cancel}</button>
+                  <button type="button" className="hk-save" onClick={savePerson}>{T.save}</button>
+                </div>
+              </div>
             </div>
           </div>
         )}
