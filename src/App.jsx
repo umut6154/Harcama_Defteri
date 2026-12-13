@@ -72,7 +72,44 @@ const CAT_COLORS = {
 };
 const colorOf = (name) => CAT_COLORS[name] || '#7c83c9';
 const ALL_CATEGORIES = [...CATEGORIES.gider, ...CATEGORIES.gelir, ...LEGACY_CATEGORIES.gelir];
-const iconOf = (name, type) => ALL_CATEGORIES.find((c) => c.name === name)?.icon || (type === 'gelir' ? '💵' : '📦');
+// Kullanıcının yazdığı dal adına göre uygun simge (ilk eşleşen kazanır)
+const KEYWORD_ICONS = [
+  ['🎂', ['dogum gun', 'dogumgun', 'birthday', 'pasta', 'cake']],
+  ['🐑', ['kurban']],
+  ['🍬', ['seker bayram', 'ramazan', 'bayram', 'eid']],
+  ['🎄', ['yilbasi', 'noel', 'christmas', 'new year']],
+  ['💍', ['dugun', 'nisan', 'evlilik', 'wedding', 'nikah']],
+  ['🎓', ['mezun', 'diploma', 'graduat', 'karne', 'okul', 'school', 'universite', 'ogrenim', 'tuition', 'scholar']],
+  ['📚', ['kitap', 'kirtasiye', ' ders', 'kurs', 'book', 'course', 'egitim']],
+  ['🏆', ['odul', 'ikramiye', 'prim', 'bonus', 'award', 'prize', 'basari']],
+  ['✈️', ['tatil', 'seyahat', 'gezi', 'yolculuk', 'travel', 'trip', 'holiday', 'vacation']],
+  ['🚌', ['yol para', 'ulasim', 'otobus', 'akbil', 'bilet', 'transport', 'bus']],
+  ['🍔', ['yemek', 'kantin', 'yemekhane', 'food', 'lunch', 'meal']],
+  ['🛒', ['market', 'alisveris', 'shopping', 'grocer']],
+  ['👕', ['kiyafet', 'giysi', 'elbise', 'ayakkabi', 'clothes', 'shoe']],
+  ['🏠', ['kira ', ' ev ', 'yurt', 'rent', 'dorm']],
+  ['📱', ['telefon', 'fatura', 'internet', 'phone', 'bill']],
+  ['💊', ['saglik', 'ilac', 'doktor', 'hastane', 'health', 'medic']],
+  ['🎮', ['oyun', 'game', 'eglence', ' fun ']],
+  ['🎵', ['muzik', 'konser', 'music', 'concert']],
+  ['⚽', ['spor', 'futbol', 'basketbol', 'gym', 'sport']],
+  ['🐶', ['kedi', 'kopek', 'mama', ' pet ', ' cat ', ' dog ']],
+  ['🚗', ['araba', 'benzin', ' car ', 'fuel']],
+  ['💻', ['bilgisayar', 'laptop', 'tablet', 'computer']],
+  ['🎉', ['kutlama', 'parti', 'party', 'celebrat']],
+  ['🎁', ['hediye', 'gift', 'surpriz', 'present']],
+  ['💼', ['maas', ' is ', 'staj', 'salary', 'job', 'intern', 'mesai', 'freelance']],
+  ['🤝', ['borc', 'iade', 'loan', 'debt']],
+  ['📈', ['yatirim', 'faiz', 'hisse', 'invest', 'interest']],
+  ['🐷', ['birikim', 'kumbara', 'saving']],
+  ['👛', ['harclik', ' cep ', 'pocket', 'allowance']],
+];
+const normalizeTr = (s) => ` ${String(s)}`.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i' })[c]) + ' ';
+const guessIcon = (name) => {
+  const n = normalizeTr(name);
+  return KEYWORD_ICONS.find(([, words]) => words.some((w) => n.includes(w)))?.[0];
+};
+const iconOf = (name, type) => ALL_CATEGORIES.find((c) => c.name === name)?.icon || guessIcon(name) || (type === 'gelir' ? '💵' : '📦');
 const MONTHS = {
   tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -354,6 +391,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk-pick-list { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; padding: 6px; max-height: 264px; overflow-y: auto; background: #fff; border: 2px solid #ece6ff; border-radius: 16px; box-shadow: 0 14px 30px rgba(80,60,160,.16); animation: hk-fade .15s both; }
 .hk-pick:not(.inline) .hk-pick-list { position: absolute; top: 100%; right: 0; min-width: 100%; z-index: 30; }
 .hk-pick-list button { border: 0; background: transparent; text-align: left; padding: 10px 12px; border-radius: 11px; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.hk-pick-sep { border: 0; border-top: 2px dashed #ece6ff; margin: 4px 8px; }
 .hk-pick-list button:hover { background: #f7f4ff; }
 .hk-pick-list button.on { background: #efe9ff; color: #5b3df0; font-weight: 700; }
 
@@ -559,7 +597,8 @@ const Pick = ({ value, options, onChange, className = '', inline = false, label 
       </button>
       {open && (
         <div className="hk-pick-list" role="listbox" aria-label={label}>
-          {options.map((o) => (
+          {options.map((o) => [
+            o.sep && <hr key={o.value + '-sep'} className="hk-pick-sep" />,
             <button
               type="button"
               role="option"
@@ -569,8 +608,8 @@ const Pick = ({ value, options, onChange, className = '', inline = false, label 
               onClick={() => { setOpen(false); onChange(o.value); }}
             >
               {o.label}
-            </button>
-          ))}
+            </button>,
+          ])}
         </div>
       )}
     </div>
@@ -852,9 +891,11 @@ export default function App() {
   const senderName = (t) => (t.personId && personOf(t.personId)?.name) || t.from || '';
   const selPerson = type === 'gelir' ? personOf(personId) : null;
   const reasonOptions = (() => {
-    let list = selPerson && selPerson.branches.length
-      ? selPerson.branches.map((n) => ({ name: n, icon: iconOf(n, 'gelir') }))
-      : [...CATEGORIES[type]];
+    // Kişinin dalları en üstte (en son eklenen en başta), altında diğer tüm gelir türleri
+    const own = selPerson ? [...selPerson.branches].reverse().map((n) => ({ name: n, icon: iconOf(n, 'gelir'), own: true })) : [];
+    const key = (n) => n.toLocaleLowerCase('tr');
+    const ownKeys = new Set(own.map((c) => key(c.name)));
+    let list = [...own, ...CATEGORIES[type].filter((c) => !ownKeys.has(key(c.name)))];
     if (category && !list.some((c) => c.name === category)) list = [...list, { name: category, icon: iconOf(category, type) }];
     return list;
   })();
@@ -868,7 +909,7 @@ export default function App() {
     if (!existing) setPeople((prev) => prev.map((x) => (x.id === selPerson.id ? { ...x, branches: [...x.branches, n] } : x)));
     setCategory(existing || n);
   };
-  const firstReason = (p) => (p && p.branches.length ? p.branches[0] : CATEGORIES.gelir[0].name);
+  const firstReason = (p) => (p && p.branches.length ? p.branches[p.branches.length - 1] : CATEGORIES.gelir[0].name);
 
   const peopleStats = useMemo(() => people.map((p) => {
     const recs = transactions.filter((t) => t.type === 'gelir' && t.personId === p.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -1370,7 +1411,7 @@ export default function App() {
                     value={category}
                     onChange={(v) => (v === '__newbranch' ? addBranchFromForm() : setCategory(v))}
                     options={[
-                      ...reasonOptions.map((c) => ({ value: c.name, label: `${c.icon} ${catLabel(c.name)}` })),
+                      ...reasonOptions.map((c, i) => ({ value: c.name, label: `${c.icon} ${catLabel(c.name)}`, sep: i > 0 && reasonOptions[i - 1].own && !c.own })),
                       ...(selPerson ? [{ value: '__newbranch', label: `➕ ${T.newBranch}…` }] : []),
                     ]}
                   />
