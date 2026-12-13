@@ -92,7 +92,7 @@ const STR = {
     noRec: 'Bu ay için kayıt yok', startMonth: (m) => `İlk gelir ya da giderini ekleyerek ${m} ayını başlat.`, addFirst: 'İlk kaydı ekle',
     logout: 'Çıkış yap', login: 'Google ile giriş', exp: 'Yedek indir', imp: 'Yedek yükle', initBal: 'Başlangıç bakiyesi',
     newRec: 'Yeni kayıt', editRec: '✏️ Kaydı düzenle', newRecT: '✨ Yeni kayıt', expense: 'Gider', income: 'Gelir',
-    amount: 'Tutar (₺)', category: 'Kategori', incomeCat: 'Neden geldi?', from: 'Kimden geldi?', noPerson: 'Seçilmedi', people: 'Kişilerim', addPerson: 'Kişi ekle', newPerson: '👤 Yeni kişi', editPerson: '👤 Kişiyi düzenle', pName: 'İsim', pNamePh: 'Örn. Sadiye teyze', branches: 'Dallar (neden para gönderir?)', branchPh: 'Yeni dal, örn. Bayram harçlığı', addBtn: 'Ekle', quick: 'Hızlı ekle:', peopleEmpty: 'Para gönderen kişileri ekle (örn. Sadiye teyze), her birine harçlık, burs gibi dallar tanımla.', thisMonth: 'Bu ay', total: 'Toplam', noPersonRec: 'Bu kişiden henüz gelir yok.', delPersonAsk: (n) => `${n} silinsin mi? Bu kişiden gelen kayıtlar silinmez, sadece kişiyle bağlantıları kalkar.`, needName: 'Lütfen bir isim yaz.', removeBranch: 'Dalı kaldır', fromChip: (n) => n, date: 'Tarih', desc: 'Açıklama', optional: 'İsteğe bağlı', cancel: 'Vazgeç', save: 'Kaydet', ok: 'Tamam',
+    amount: 'Tutar (₺)', category: 'Kategori', incomeCat: 'Neden geldi?', from: 'Kimden geldi?', noPerson: 'Seçilmedi', people: 'Kişilerim', addPerson: 'Kişi ekle', newPerson: '👤 Yeni kişi', editPerson: '👤 Kişiyi düzenle', pName: 'İsim', pNamePh: 'Kişinin adını yaz', branches: 'Dallar (neden para gönderir?)', branchPh: 'Yeni dal, örn. Bayram harçlığı', addBtn: 'Ekle', quick: 'Hızlı ekle:', peopleEmpty: 'Para gönderen kişileri ekle, her birine harçlık, burs gibi dallar tanımla.', thisMonth: 'Bu ay', total: 'Toplam', noPersonRec: 'Bu kişiden henüz gelir yok.', delPersonAsk: (n, c, a) => (c ? `${n} ve ondan gelen ${c} kayıt (${a} ₺) silinsin mi?\n\nBu paralar bakiyenden de düşer.` : `${n} silinsin mi?`), personDeleted: (n, c) => (c ? `${n} ve ${c} kayıt silindi` : `${n} silindi`), needName: 'Lütfen bir isim yaz.', newBranch: 'Yeni dal ekle', newBranchAsk: (n) => `${n} için yeni dalın adı:`, removeBranch: 'Dalı kaldır', fromChip: (n) => n, date: 'Tarih', desc: 'Açıklama', optional: 'İsteğe bağlı', cancel: 'Vazgeç', save: 'Kaydet', ok: 'Tamam',
     edit: 'Düzenle', del: 'Sil', deleted: 'Kayıt silindi', undo: 'Geri al', dayN: (n) => `${n}. gün`, langBtn: 'Dili değiştir',
     delAsk: (d, t, a) => `${d} - ${t} - ${a} ₺ silinsin mi?`,
     initPrompt: 'Başlangıç bakiyesi (₺):',
@@ -117,7 +117,7 @@ const STR = {
     noRec: 'No records this month', startMonth: (m) => `Add your first income or expense to start ${m}.`, addFirst: 'Add first record',
     logout: 'Sign out', login: 'Sign in with Google', exp: 'Download backup', imp: 'Upload backup', initBal: 'Starting balance',
     newRec: 'New record', editRec: '✏️ Edit record', newRecT: '✨ New record', expense: 'Expense', income: 'Income',
-    amount: 'Amount (₺)', category: 'Category', incomeCat: 'Reason', from: 'From whom', noPerson: 'Not selected', people: 'My people', addPerson: 'Add person', newPerson: '👤 New person', editPerson: '👤 Edit person', pName: 'Name', pNamePh: 'e.g. Aunt Sadiye', branches: 'Branches (why do they send money?)', branchPh: 'New branch, e.g. Holiday money', addBtn: 'Add', quick: 'Quick add:', peopleEmpty: 'Add the people who send you money (e.g. Aunt Sadiye) and give each one branches like allowance or scholarship.', thisMonth: 'This month', total: 'Total', noPersonRec: 'No income from this person yet.', delPersonAsk: (n) => `Delete ${n}? Records from this person are kept; only their link to the person is removed.`, needName: 'Please enter a name.', removeBranch: 'Remove branch', fromChip: (n) => `from ${n}`, date: 'Date', desc: 'Description', optional: 'Optional', cancel: 'Cancel', save: 'Save', ok: 'OK',
+    amount: 'Amount (₺)', category: 'Category', incomeCat: 'Reason', from: 'From whom', noPerson: 'Not selected', people: 'My people', addPerson: 'Add person', newPerson: '👤 New person', editPerson: '👤 Edit person', pName: 'Name', pNamePh: "Enter the person's name", branches: 'Branches (why do they send money?)', branchPh: 'New branch, e.g. Holiday money', addBtn: 'Add', quick: 'Quick add:', peopleEmpty: 'Add the people who send you money and give each one branches like allowance or scholarship.', thisMonth: 'This month', total: 'Total', noPersonRec: 'No income from this person yet.', delPersonAsk: (n, c, a) => (c ? `Delete ${n} and the ${c} records from them (${a} ₺)?\n\nThis money is also removed from your balance.` : `Delete ${n}?`), personDeleted: (n, c) => (c ? `${n} and ${c} records deleted` : `${n} deleted`), needName: 'Please enter a name.', newBranch: 'Add new branch', newBranchAsk: (n) => `Name of the new branch for ${n}:`, removeBranch: 'Remove branch', fromChip: (n) => `from ${n}`, date: 'Date', desc: 'Description', optional: 'Optional', cancel: 'Cancel', save: 'Save', ok: 'OK',
     edit: 'Edit', del: 'Delete', deleted: 'Record deleted', undo: 'Undo', dayN: (n) => `Day ${n}`, langBtn: 'Change language',
     delAsk: (d, t, a) => `Delete ${d} - ${t} - ${a} ₺?`,
     initPrompt: 'Starting balance (₺):',
@@ -344,6 +344,18 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk .hk-sumhead h2::before { content: ''; width: 8px; height: 28px; border-radius: 99px; background: linear-gradient(180deg, var(--c1), var(--c2), var(--c3)); }
 .hk-select { background: #fff; color: var(--ink); border: 2px solid transparent; border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 600; cursor: pointer; outline: none; box-shadow: 0 6px 18px rgba(80,60,160,.14); background-image: linear-gradient(#fff, #fff), linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); background-origin: border-box; background-clip: padding-box, border-box; transition: box-shadow .2s; }
 .hk-select:focus { box-shadow: 0 0 0 4px rgba(155,92,255,.25); }
+.hk-pick { position: relative; }
+.hk-pick > button { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; }
+.hk-pick > button.hk-input { width: 100%; }
+.hk-pick > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-pick > button svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform .2s; }
+.hk-pick.open > button svg { transform: rotate(180deg); }
+.hk-pick.open > button.hk-input { border-color: #9b5cff; background: #fff; }
+.hk-pick-list { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; padding: 6px; max-height: 264px; overflow-y: auto; background: #fff; border: 2px solid #ece6ff; border-radius: 16px; box-shadow: 0 14px 30px rgba(80,60,160,.16); animation: hk-fade .15s both; }
+.hk-pick:not(.inline) .hk-pick-list { position: absolute; top: 100%; right: 0; min-width: 100%; z-index: 30; }
+.hk-pick-list button { border: 0; background: transparent; text-align: left; padding: 10px 12px; border-radius: 11px; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.hk-pick-list button:hover { background: #f7f4ff; }
+.hk-pick-list button.on { background: #efe9ff; color: #5b3df0; font-weight: 700; }
 
 .hk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .hk-panel { position: relative; overflow: hidden; border-radius: 26px; padding: 22px; min-height: 240px; display: flex; flex-direction: column; background: #fff; box-shadow: 0 14px 38px rgba(80,60,160,.13); animation: hk-rise .6s .15s cubic-bezier(.2,.8,.2,1) both; transition: transform .3s, box-shadow .3s; }
@@ -521,6 +533,48 @@ const lighter = (hex) => `${hex}b8`;
 const catVars = (name) => {
   const c = colorOf(name);
   return { '--c': c, '--c2': lighter(c), '--cs': soft(c), '--cs2': soft2(c) };
+};
+
+/* Açılır liste: bir basışta açılır, tekrar basınca, seçim yapınca ya da dışarı basınca kapanır */
+const Pick = ({ value, options, onChange, className = '', inline = false, label }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('click', outside, true); // capture: pencere tıklamayı durdursa da yakalanır
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('click', outside, true);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  const cur = options.find((o) => o.value === value);
+  return (
+    <div className={`hk-pick ${inline ? 'inline' : ''} ${open ? 'open' : ''}`} ref={ref}>
+      <button type="button" className={className} aria-haspopup="listbox" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)}>
+        <span>{cur ? cur.label : ''}</span>
+        <ChevronDown />
+      </button>
+      {open && (
+        <div className="hk-pick-list" role="listbox" aria-label={label}>
+          {options.map((o) => (
+            <button
+              type="button"
+              role="option"
+              aria-selected={o.value === value}
+              key={o.value}
+              className={o.value === value ? 'on' : ''}
+              onClick={() => { setOpen(false); onChange(o.value); }}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 };
 
 /* Sayılar değişirken yumuşakça sayar */
@@ -799,11 +853,21 @@ export default function App() {
   const selPerson = type === 'gelir' ? personOf(personId) : null;
   const reasonOptions = (() => {
     let list = selPerson && selPerson.branches.length
-      ? [...selPerson.branches, ...(selPerson.branches.includes('Burs') ? [] : ['Burs'])].map((n) => ({ name: n, icon: iconOf(n, 'gelir') }))
+      ? selPerson.branches.map((n) => ({ name: n, icon: iconOf(n, 'gelir') }))
       : [...CATEGORIES[type]];
     if (category && !list.some((c) => c.name === category)) list = [...list, { name: category, icon: iconOf(category, type) }];
     return list;
   })();
+  // Gelir formundan seçili kişiye yeni dal ekleyip hemen seçme
+  const addBranchFromForm = async () => {
+    if (!selPerson) return;
+    const val = await uiPrompt(T.newBranchAsk(selPerson.name));
+    const n = String(val ?? '').trim();
+    if (!n) return;
+    const existing = selPerson.branches.find((b) => b.toLocaleLowerCase('tr') === n.toLocaleLowerCase('tr'));
+    if (!existing) setPeople((prev) => prev.map((x) => (x.id === selPerson.id ? { ...x, branches: [...x.branches, n] } : x)));
+    setCategory(existing || n);
+  };
   const firstReason = (p) => (p && p.branches.length ? p.branches[0] : CATEGORIES.gelir[0].name);
 
   const peopleStats = useMemo(() => people.map((p) => {
@@ -861,16 +925,22 @@ export default function App() {
     setPEdit(null);
   };
   const deletePerson = async (p) => {
-    if (!(await uiConfirm(T.delPersonAsk(p.name)))) return;
+    const recs = transactions.map((item, index) => ({ item, index })).filter(({ item }) => item.personId === p.id);
+    const sumAmt = recs.reduce((a, { item }) => a + parseFloat(item.amount), 0);
+    if (!(await uiConfirm(T.delPersonAsk(p.name, recs.length, fmt(sumAmt))))) return;
+    const personIndex = people.findIndex((x) => x.id === p.id);
     setPeople((prev) => prev.filter((x) => x.id !== p.id));
-    setTransactions((prev) => prev.map((t) => {
-      if (t.personId !== p.id) return t;
-      const rest = { ...t, from: t.from || p.name };
-      delete rest.personId;
-      return rest;
-    }));
+    setTransactions((prev) => prev.filter((t) => t.personId !== p.id));
     if (personId === p.id) setPersonId('');
+    if (openPerson === p.id) setOpenPerson(null);
     setPEdit(null);
+    setUndo({
+      key: newId(),
+      title: T.personDeleted(p.name, recs.length),
+      sub: recs.length ? `${fmt(sumAmt)} ₺` : '',
+      records: recs,
+      person: { p, index: personIndex === -1 ? people.length : personIndex },
+    });
   };
 
   const openNew = () => {
@@ -922,19 +992,33 @@ export default function App() {
     if (!ok) return;
     const index = transactions.findIndex((t) => t.id === item.id);
     setTransactions((prev) => prev.filter((t) => t.id !== item.id));
-    setUndo({ item, index: index === -1 ? 0 : index, key: newId() });
+    setUndo({
+      key: newId(),
+      title: T.deleted,
+      sub: `${fmt(item.amount)} ₺ · ${item.description || catLabel(item.category)}`,
+      records: [{ item, index: index === -1 ? 0 : index }],
+    });
   };
 
-  // Silinen kaydı birkaç saniye içinde geri getirme
+  // Silinen kayıtları (ve silinen kişiyi) birkaç saniye içinde geri getirme
   const undoDelete = () => {
     if (!undo) return;
-    const { item, index } = undo;
+    const { records, person } = undo;
     setTransactions((prev) => {
-      if (prev.some((t) => t.id === item.id)) return prev;
       const next = [...prev];
-      next.splice(Math.min(index, next.length), 0, item);
+      [...records].sort((a, b) => a.index - b.index).forEach(({ item, index }) => {
+        if (!next.some((t) => t.id === item.id)) next.splice(Math.min(index, next.length), 0, item);
+      });
       return next;
     });
+    if (person) {
+      setPeople((prev) => {
+        if (prev.some((x) => x.id === person.p.id)) return prev;
+        const next = [...prev];
+        next.splice(Math.min(person.index, next.length), 0, person.p);
+        return next;
+      });
+    }
     setUndo(null);
   };
 
@@ -1082,11 +1166,13 @@ export default function App() {
         <section>
           <div className="hk-sumhead">
             <h2>{T.summary}</h2>
-            <select className="hk-select" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)}>
-              {monthOptions.map((m) => (
-                <option key={m} value={m}>{monthLabel(m)}</option>
-              ))}
-            </select>
+            <Pick
+              className="hk-select"
+              label={T.summary}
+              value={selectedMonth}
+              onChange={setSelectedMonth}
+              options={monthOptions.map((m) => ({ value: m, label: monthLabel(m) }))}
+            />
           </div>
 
           <div className="hk-grid">
@@ -1233,7 +1319,7 @@ export default function App() {
 
         {undo && (
           <div className="hk-toast" role="status" key={undo.key}>
-            <span><b>🗑️ {T.deleted}</b><small>{fmt(undo.item.amount)} ₺ · {undo.item.description || catLabel(undo.item.category)}</small></span>
+            <span><b>🗑️ {undo.title}</b>{undo.sub && <small>{undo.sub}</small>}</span>
             <button type="button" onClick={undoDelete}>{T.undo}</button>
           </div>
         )}
@@ -1254,33 +1340,41 @@ export default function App() {
                 </label>
 
                 {type === 'gelir' && (
-                  <label className="hk-label">
+                  <div className="hk-label">
                     <span>{T.from}</span>
-                    <select
+                    <Pick
+                      inline
                       className="hk-input"
+                      label={T.from}
                       value={personId}
-                      onChange={(e) => {
-                        const v = e.target.value;
+                      onChange={(v) => {
                         if (v === '__new') { openPersonEditor(null, true); return; }
                         setPersonId(v);
                         setCategory(firstReason(personOf(v)));
                       }}
-                    >
-                      <option value="">{T.noPerson}</option>
-                      {people.map((x) => <option key={x.id} value={x.id}>👤 {x.name}</option>)}
-                      <option value="__new">➕ {T.addPerson}…</option>
-                    </select>
-                  </label>
+                      options={[
+                        { value: '', label: T.noPerson },
+                        ...people.map((x) => ({ value: x.id, label: `👤 ${x.name}` })),
+                        { value: '__new', label: `➕ ${T.addPerson}…` },
+                      ]}
+                    />
+                  </div>
                 )}
 
-                <label className="hk-label">
+                <div className="hk-label">
                   <span>{type === 'gelir' ? T.incomeCat : T.category}</span>
-                  <select className="hk-input" value={category} onChange={(e) => setCategory(e.target.value)}>
-                    {reasonOptions.map((c) => (
-                      <option key={c.name} value={c.name}>{c.icon} {catLabel(c.name)}</option>
-                    ))}
-                  </select>
-                </label>
+                  <Pick
+                    inline
+                    className="hk-input"
+                    label={type === 'gelir' ? T.incomeCat : T.category}
+                    value={category}
+                    onChange={(v) => (v === '__newbranch' ? addBranchFromForm() : setCategory(v))}
+                    options={[
+                      ...reasonOptions.map((c) => ({ value: c.name, label: `${c.icon} ${catLabel(c.name)}` })),
+                      ...(selPerson ? [{ value: '__newbranch', label: `➕ ${T.newBranch}…` }] : []),
+                    ]}
+                  />
+                </div>
 
                 <label className="hk-label">
                   <span>{T.date}</span>
