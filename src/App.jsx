@@ -782,7 +782,7 @@ export default function App() {
   const selPerson = type === 'gelir' ? personOf(personId) : null;
   const reasonOptions = (() => {
     let list = selPerson && selPerson.branches.length
-      ? [...selPerson.branches, ...(selPerson.branches.includes('Diğer Gelir') ? [] : ['Diğer Gelir'])].map((n) => ({ name: n, icon: iconOf(n, 'gelir') }))
+      ? [...selPerson.branches, ...(selPerson.branches.includes('Burs') ? [] : ['Burs'])].map((n) => ({ name: n, icon: iconOf(n, 'gelir') }))
       : [...CATEGORIES[type]];
     if (category && !list.some((c) => c.name === category)) list = [...list, { name: category, icon: iconOf(category, type) }];
     return list;
