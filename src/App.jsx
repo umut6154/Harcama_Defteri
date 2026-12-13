@@ -93,7 +93,7 @@ const STR = {
     logout: 'Çıkış yap', login: 'Google ile giriş', exp: 'Yedek indir', imp: 'Yedek yükle', initBal: 'Başlangıç bakiyesi',
     newRec: 'Yeni kayıt', editRec: '✏️ Kaydı düzenle', newRecT: '✨ Yeni kayıt', expense: 'Gider', income: 'Gelir',
     amount: 'Tutar (₺)', category: 'Kategori', incomeCat: 'Neden geldi?', from: 'Kimden geldi?', noPerson: 'Seçilmedi', people: 'Kişilerim', addPerson: 'Kişi ekle', newPerson: '👤 Yeni kişi', editPerson: '👤 Kişiyi düzenle', pName: 'İsim', pNamePh: 'Örn. Sadiye teyze', branches: 'Dallar (neden para gönderir?)', branchPh: 'Yeni dal, örn. Bayram harçlığı', addBtn: 'Ekle', quick: 'Hızlı ekle:', peopleEmpty: 'Para gönderen kişileri ekle (örn. Sadiye teyze), her birine harçlık, burs gibi dallar tanımla.', thisMonth: 'Bu ay', total: 'Toplam', noPersonRec: 'Bu kişiden henüz gelir yok.', delPersonAsk: (n) => `${n} silinsin mi? Bu kişiden gelen kayıtlar silinmez, sadece kişiyle bağlantıları kalkar.`, needName: 'Lütfen bir isim yaz.', removeBranch: 'Dalı kaldır', fromChip: (n) => n, date: 'Tarih', desc: 'Açıklama', optional: 'İsteğe bağlı', cancel: 'Vazgeç', save: 'Kaydet', ok: 'Tamam',
-    edit: 'Düzenle', del: 'Sil', dayN: (n) => `${n}. gün`, langBtn: 'Dili değiştir',
+    edit: 'Düzenle', del: 'Sil', deleted: 'Kayıt silindi', undo: 'Geri al', dayN: (n) => `${n}. gün`, langBtn: 'Dili değiştir',
     delAsk: (d, t, a) => `${d} - ${t} - ${a} ₺ silinsin mi?`,
     initPrompt: 'Başlangıç bakiyesi (₺):',
     noReadable: (k) => `Dosyada okunabilir kayıt bulunamadı. (Dosyadaki alanlar: ${k})`, listWord: 'liste', emptyWord: 'boş',
@@ -118,7 +118,7 @@ const STR = {
     logout: 'Sign out', login: 'Sign in with Google', exp: 'Download backup', imp: 'Upload backup', initBal: 'Starting balance',
     newRec: 'New record', editRec: '✏️ Edit record', newRecT: '✨ New record', expense: 'Expense', income: 'Income',
     amount: 'Amount (₺)', category: 'Category', incomeCat: 'Reason', from: 'From whom', noPerson: 'Not selected', people: 'My people', addPerson: 'Add person', newPerson: '👤 New person', editPerson: '👤 Edit person', pName: 'Name', pNamePh: 'e.g. Aunt Sadiye', branches: 'Branches (why do they send money?)', branchPh: 'New branch, e.g. Holiday money', addBtn: 'Add', quick: 'Quick add:', peopleEmpty: 'Add the people who send you money (e.g. Aunt Sadiye) and give each one branches like allowance or scholarship.', thisMonth: 'This month', total: 'Total', noPersonRec: 'No income from this person yet.', delPersonAsk: (n) => `Delete ${n}? Records from this person are kept; only their link to the person is removed.`, needName: 'Please enter a name.', removeBranch: 'Remove branch', fromChip: (n) => `from ${n}`, date: 'Date', desc: 'Description', optional: 'Optional', cancel: 'Cancel', save: 'Save', ok: 'OK',
-    edit: 'Edit', del: 'Delete', dayN: (n) => `Day ${n}`, langBtn: 'Change language',
+    edit: 'Edit', del: 'Delete', deleted: 'Record deleted', undo: 'Undo', dayN: (n) => `Day ${n}`, langBtn: 'Change language',
     delAsk: (d, t, a) => `Delete ${d} - ${t} - ${a} ₺?`,
     initPrompt: 'Starting balance (₺):',
     noReadable: (k) => `No readable records found in the file. (Fields in file: ${k})`, listWord: 'list', emptyWord: 'empty',
@@ -439,6 +439,12 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk-fbtn svg { width: 16px; height: 16px; transition: transform .3s; }
 .hk-fbtn:hover svg { transform: rotate(-15deg) scale(1.2); }
 .hk-file { display: none; }
+.hk-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 14px; width: min(420px, calc(100vw - 32px)); padding: 12px 12px 12px 18px; border-radius: 18px; background: #1f1a4d; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 16px 36px rgba(31,26,77,.35); overflow: hidden; animation: hk-toast-in .25s cubic-bezier(.2,.8,.2,1) both; }
+.hk-toast span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hk-toast span b, .hk-toast span small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-toast span small { font-size: 12px; font-weight: 500; opacity: .8; }
+.hk-toast button { flex-shrink: 0; border: 0; border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; color: #1f1a4d; background: #ffd25e; }
+.hk-toast::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffd25e; transform-origin: left; animation: hk-toast-bar 6s linear both; }
 
 .hk-fab { position: fixed; right: 30px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; border-radius: 50%; border: 0; outline: 0; background: linear-gradient(135deg, var(--d1), var(--d2), var(--d3)) padding-box; background-clip: padding-box; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .2s, box-shadow .2s; z-index: 20; isolation: isolate; -webkit-appearance: none; appearance: none; overflow: visible; box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent); animation: hk-pulse 2.6s ease-out infinite; }
 .hk-fab:hover { transform: scale(1.08); box-shadow: 0 16px 34px color-mix(in srgb, var(--d2) 55%, transparent); }
@@ -478,6 +484,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 @keyframes hk-drift { to { transform: translate(60px, 40px) scale(1.2); } }
 @keyframes hk-pulse { 0% { box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent), 0 0 0 0 color-mix(in srgb, var(--d2) 40%, transparent); } 70%,100% { box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent), 0 0 0 16px color-mix(in srgb, var(--d2) 0%, transparent); } }
 @keyframes hk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hk-toast-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes hk-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes hk-pop { from { opacity: 0; transform: scale(.9) translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes hk-spin { from { --p: 0; } to { --p: 1; } }
 @media (max-width: 760px) {
@@ -557,6 +565,7 @@ export default function App() {
   const [people, setPeople] = useState(() => readJSON('hk_people', []));
   const [pEdit, setPEdit] = useState(null); // kişi düzenleme penceresi
   const [openPerson, setOpenPerson] = useState(null);
+  const [undo, setUndo] = useState(null); // { item, index, key } son silinen kayıt
   const fileRef = useRef(null);
   const hoverIdx = useRef(null);
   const ptrY = useRef(-1); // grafikte imlecin/parmağın dikey konumu
@@ -573,6 +582,11 @@ export default function App() {
 
   useEffect(() => localStorage.setItem('hk_transactions', JSON.stringify(transactions)), [transactions]);
   useEffect(() => localStorage.setItem('hk_people', JSON.stringify(people)), [people]);
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(t);
+  }, [undo]);
   useEffect(() => {
     const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff7a1a'/><stop offset='.5' stop-color='#ff4d8d'/><stop offset='1' stop-color='#9b5cff'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(#g)'/><text x='32' y='45' font-size='38' font-weight='800' text-anchor='middle' fill='#fff' font-family='Segoe UI,Arial,sans-serif'>₺</text><circle cx='51' cy='13' r='5' fill='#ffd25e'/></svg>";
     let link = document.querySelector("link[rel~='icon']");
@@ -902,7 +916,23 @@ export default function App() {
 
   const handleDelete = async (item) => {
     const ok = await uiConfirm(T.delAsk(trDate(item.date), item.description || catLabel(item.category), fmt(item.amount)));
-    if (ok) setTransactions((prev) => prev.filter((t) => t.id !== item.id));
+    if (!ok) return;
+    const index = transactions.findIndex((t) => t.id === item.id);
+    setTransactions((prev) => prev.filter((t) => t.id !== item.id));
+    setUndo({ item, index: index === -1 ? 0 : index, key: newId() });
+  };
+
+  // Silinen kaydı birkaç saniye içinde geri getirme
+  const undoDelete = () => {
+    if (!undo) return;
+    const { item, index } = undo;
+    setTransactions((prev) => {
+      if (prev.some((t) => t.id === item.id)) return prev;
+      const next = [...prev];
+      next.splice(Math.min(index, next.length), 0, item);
+      return next;
+    });
+    setUndo(null);
   };
 
   const exportBackup = () => {
@@ -1197,6 +1227,13 @@ export default function App() {
         </footer>
 
         <button className="hk-fab" onClick={openNew} aria-label={T.newRec}><Plus /></button>
+
+        {undo && (
+          <div className="hk-toast" role="status" key={undo.key}>
+            <span><b>🗑️ {T.deleted}</b><small>{fmt(undo.item.amount)} ₺ · {undo.item.description || catLabel(undo.item.category)}</small></span>
+            <button type="button" onClick={undoDelete}>{T.undo}</button>
+          </div>
+        )}
 
         {isModalOpen && (
           <div className="hk-overlay" onClick={closeModal}>
