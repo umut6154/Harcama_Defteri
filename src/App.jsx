@@ -446,7 +446,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk-toast button { flex-shrink: 0; border: 0; border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; color: #1f1a4d; background: #ffd25e; }
 .hk-toast::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffd25e; transform-origin: left; animation: hk-toast-bar 6s linear both; }
 
-.hk-fab { position: fixed; right: 30px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; border-radius: 50%; border: 0; outline: 0; background: linear-gradient(135deg, var(--d1), var(--d2), var(--d3)) padding-box; background-clip: padding-box; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .2s, box-shadow .2s; z-index: 20; isolation: isolate; -webkit-appearance: none; appearance: none; overflow: visible; box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent); animation: hk-pulse 2.6s ease-out infinite; }
+.hk-fab { position: fixed; right: 30px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; border-radius: 50%; border: 0; outline: 0; background: linear-gradient(135deg, var(--d1), var(--d2), var(--d3)) padding-box; background-clip: padding-box; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .2s, box-shadow .2s, bottom .25s cubic-bezier(.2,.8,.2,1); z-index: 20; isolation: isolate; -webkit-appearance: none; appearance: none; overflow: visible; box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent); animation: hk-pulse 2.6s ease-out infinite; }
+/* Geri al bildirimi açıkken buton bildirimin üstüne kayar */
+.hk-fab.lift { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
 .hk-fab:hover { transform: scale(1.08); box-shadow: 0 16px 34px color-mix(in srgb, var(--d2) 55%, transparent); }
 .hk-fab:active { transform: scale(.94); }
 .hk-fab svg { width: 30px; height: 30px; transition: transform .3s; }
@@ -504,6 +506,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
   .hk-stat .lbl { font-size: 11.5px; gap: 5px; }
   .hk-stat b { font-size: 19px; }
   .hk-fab { right: 18px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .hk-fab.lift { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
   .hk-icon-btn { padding: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1226,7 +1229,7 @@ export default function App() {
           <button className="hk-fbtn" onClick={handleSetInitialBalance}><CircleDot /> {T.initBal}</button>
         </footer>
 
-        <button className="hk-fab" onClick={openNew} aria-label={T.newRec}><Plus /></button>
+        <button className={`hk-fab ${undo ? 'lift' : ''}`} onClick={openNew} aria-label={T.newRec}><Plus /></button>
 
         {undo && (
           <div className="hk-toast" role="status" key={undo.key}>
