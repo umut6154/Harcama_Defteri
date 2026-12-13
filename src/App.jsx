@@ -134,7 +134,10 @@ const STR = {
     delAsk: (d, t, a) => `${d} - ${t} - ${a} ₺ silinsin mi?`,
     initPrompt: 'Başlangıç bakiyesi (₺):',
     noReadable: (k) => `Dosyada okunabilir kayıt bulunamadı. (Dosyadaki alanlar: ${k})`, listWord: 'liste', emptyWord: 'boş',
-    replaceAsk: (a, b) => `Mevcut ${a} kayıt silinip yerine yedekteki ${b} kayıt yüklenecek. Devam edilsin mi?`,
+    importAsk: (a, b) => `Uygulamada şu an ${a} kayıt var, yedek dosyasında ${b} kayıt var.\n\nBirleştir: ikisi bir arada tutulur, aynı kayıtlar iki kez eklenmez.\nDeğiştir: şu anki kayıtlar silinir, yerine yedektekiler gelir.`,
+    merge: 'Birleştir', replace: 'Değiştir',
+    merged: (n, d) => (n ? `${n} yeni kayıt eklendi${d ? `, ${d} kayıt zaten vardı` : ''}.` : 'Yedekteki kayıtların hepsi zaten var, bir şey eklenmedi.'),
+    importDone: 'Yedek yüklendi', importUndoSub: (n) => `${n} kayıt aktarıldı`,
     imported: (n) => `Yedek yüklendi! ${n} kayıt aktarıldı.`, badFile: 'Geçersiz dosya! Dosya bozuk veya JSON değil.',
     fbMissing: 'Firebase ayarı eksik: .env dosyasına VITE_FIREBASE_API_KEY ve VITE_FIREBASE_APP_ID ekleyip siteyi yeniden başlat.',
     badKey: "API anahtarı geçersiz. Firebase Console'daki apiKey değerini koddaki firebaseConfig içine harfi harfine kopyala.",
@@ -159,7 +162,10 @@ const STR = {
     delAsk: (d, t, a) => `Delete ${d} - ${t} - ${a} ₺?`,
     initPrompt: 'Starting balance (₺):',
     noReadable: (k) => `No readable records found in the file. (Fields in file: ${k})`, listWord: 'list', emptyWord: 'empty',
-    replaceAsk: (a, b) => `Your current ${a} records will be deleted and replaced with the ${b} records from the backup. Continue?`,
+    importAsk: (a, b) => `You currently have ${a} records and the backup file has ${b}.\n\nMerge: keep both, the same record is never added twice.\nReplace: your current records are deleted and replaced with the backup.`,
+    merge: 'Merge', replace: 'Replace',
+    merged: (n, d) => (n ? `${n} new records added${d ? `, ${d} were already there` : ''}.` : 'Every record in the backup is already here, nothing was added.'),
+    importDone: 'Backup loaded', importUndoSub: (n) => `${n} records imported`,
     imported: (n) => `Backup loaded! ${n} records imported.`, badFile: 'Invalid file! The file is corrupted or not JSON.',
     fbMissing: 'Firebase config is missing: add VITE_FIREBASE_API_KEY and VITE_FIREBASE_APP_ID to your .env file and restart the site.',
     badKey: 'Invalid API key. Copy the apiKey from the Firebase Console exactly into firebaseConfig in the code.',
@@ -495,6 +501,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk-toast span small { font-size: 12px; font-weight: 500; opacity: .8; }
 .hk-toast button { flex-shrink: 0; border: 0; border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; color: #1f1a4d; background: #ffd25e; }
 .hk-toast::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #ffd25e; transform-origin: left; animation: hk-toast-bar 6s linear both; }
+.hk-toast.long::after { animation-duration: 12s; }
 
 .hk-fab { position: fixed; right: 30px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; border-radius: 50%; border: 0; outline: 0; background: linear-gradient(135deg, var(--d1), var(--d2), var(--d3)) padding-box; background-clip: padding-box; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .2s, box-shadow .2s, bottom .25s cubic-bezier(.2,.8,.2,1); z-index: 20; isolation: isolate; -webkit-appearance: none; appearance: none; overflow: visible; box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent); animation: hk-pulse 2.6s ease-out infinite; }
 /* Geri al bildirimi açıkken buton bildirimin üstüne kayar */
@@ -510,6 +517,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,
 .hk-modal { position: relative; overflow: hidden; width: 100%; max-width: 400px; background: #fff; border-radius: 28px; padding: 28px 24px 24px; box-shadow: 0 30px 70px rgba(48,26,110,.4); animation: hk-pop .3s cubic-bezier(.2,1.2,.3,1) both; color: var(--ink); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .hk-modal::before { content: ''; position: absolute; top: 0; left: 26px; right: 26px; height: 6px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--c1), var(--c4), var(--c2), var(--c5), var(--c3)); }
 .hk-modal h3 { font-size: 19px; font-weight: 800; margin-bottom: 16px; }
+.hk-choices { display: flex; flex-direction: column; gap: 8px; }
+.hk-choices button { width: 100%; }
+.hk-choices .hk-danger { border: 2px solid #ffd3dc; background: #fff5f7; color: #e0345a; font-weight: 700; border-radius: 14px; padding: 12px; font-size: 14px; cursor: pointer; }
 .hk-dlg-msg { font-size: 14px; line-height: 1.55; margin: 0 0 16px; white-space: pre-line; font-weight: 500; }
 .hk-form { display: flex; flex-direction: column; gap: 13px; }
 .hk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -675,12 +685,13 @@ export default function App() {
   const uiAlert = (message) => ask({ kind: 'alert', message });
   const uiConfirm = (message) => ask({ kind: 'confirm', message });
   const uiPrompt = (message, value = '') => ask({ kind: 'prompt', message, value: String(value) });
+  const uiChoice = (message, choices) => ask({ kind: 'choice', message, choices });
 
   useEffect(() => localStorage.setItem('hk_transactions', JSON.stringify(transactions)), [transactions]);
   useEffect(() => localStorage.setItem('hk_people', JSON.stringify(people)), [people]);
   useEffect(() => {
     if (!undo) return;
-    const t = setTimeout(() => setUndo(null), 6000);
+    const t = setTimeout(() => setUndo(null), undo.snapshot ? 12000 : 6000);
     return () => clearTimeout(t);
   }, [undo]);
   useEffect(() => {
@@ -1044,6 +1055,13 @@ export default function App() {
   // Silinen kayıtları (ve silinen kişiyi) birkaç saniye içinde geri getirme
   const undoDelete = () => {
     if (!undo) return;
+    if (undo.snapshot) {
+      setTransactions(undo.snapshot.transactions);
+      setPeople(undo.snapshot.people);
+      setInitialBalance(undo.snapshot.initialBalance);
+      setUndo(null);
+      return;
+    }
     const { records, person } = undo;
     setTransactions((prev) => {
       const next = [...prev];
@@ -1086,17 +1104,56 @@ export default function App() {
           uiAlert(T.noReadable(keys || T.emptyWord));
           return;
         }
-        if (transactions.length > 0 && !(await uiConfirm(T.replaceAsk(transactions.length, list.length)))) return;
-        setTransactions(list);
-        if (typeof initial === 'number') setInitialBalance(initial);
-        if (Array.isArray(parsed?.people)) {
-          setPeople(parsed.people
+        const filePeople = Array.isArray(parsed?.people)
+          ? parsed.people
             .filter((x) => x && x.id && x.name)
-            .map((x) => ({ id: String(x.id), name: String(x.name), branches: Array.isArray(x.branches) ? x.branches.map(String) : [] })));
+            .map((x) => ({ id: String(x.id), name: String(x.name), branches: Array.isArray(x.branches) ? x.branches.map(String) : [] }))
+          : null;
+        const mode = transactions.length > 0
+          ? await uiChoice(T.importAsk(transactions.length, list.length), [
+            { value: 'merge', label: `🔗 ${T.merge}`, cls: 'hk-save' },
+            { value: 'replace', label: `♻️ ${T.replace}`, cls: 'hk-danger' },
+          ])
+          : 'replace';
+        if (!mode) return;
+        const before = { transactions, people, initialBalance };
+        let added = list;
+        if (mode === 'replace') {
+          setTransactions(list);
+          if (typeof initial === 'number') setInitialBalance(initial);
+          if (filePeople) setPeople(filePeople);
+        } else {
+          // Kişiler: aynı id ya da aynı isim aynı kişi sayılır, dallar birleşir
+          const lc = (x) => x.toLocaleLowerCase('tr');
+          const nextPeople = people.map((x) => ({ ...x, branches: [...x.branches] }));
+          const idMap = {};
+          (filePeople || []).forEach((fp) => {
+            const same = nextPeople.find((x) => x.id === fp.id) || nextPeople.find((x) => lc(x.name) === lc(fp.name));
+            if (same) {
+              idMap[fp.id] = same.id;
+              fp.branches.forEach((b) => { if (!same.branches.some((y) => lc(y) === lc(b))) same.branches.push(b); });
+            } else {
+              idMap[fp.id] = fp.id;
+              nextPeople.push(fp);
+            }
+          });
+          // Kayıtlar: aynı id ya da tarih+tür+tutar+kategori+açıklama aynıysa tekrar eklenmez
+          const sig = (t) => [t.date, t.type, parseFloat(t.amount), t.category, (t.description || '').trim()].join('|');
+          const ids = new Set(transactions.map((t) => t.id));
+          const sigs = new Set(transactions.map(sig));
+          added = [];
+          list.forEach((t) => {
+            if (ids.has(t.id) || sigs.has(sig(t))) return;
+            const r = t.personId && idMap[t.personId] ? { ...t, personId: idMap[t.personId] } : t;
+            ids.add(r.id); sigs.add(sig(r)); added.push(r);
+          });
+          setTransactions([...transactions, ...added]);
+          setPeople(nextPeople);
         }
-        const months = [...new Set(list.map((t) => t.date.slice(0, 7)))].sort().reverse();
-        if (!months.includes(selectedMonth)) setSelectedMonth(months[0]);
-        uiAlert(T.imported(list.length));
+        const months = [...new Set(added.map((t) => t.date.slice(0, 7)))].sort().reverse();
+        if (months.length && !months.includes(selectedMonth)) setSelectedMonth(months[0]);
+        setUndo({ key: newId(), icon: '📥', title: T.importDone, sub: T.importUndoSub(added.length), snapshot: before });
+        uiAlert(mode === 'merge' ? T.merged(added.length, list.length - added.length) : T.imported(list.length));
       } catch {
         uiAlert(T.badFile);
       }
@@ -1359,8 +1416,8 @@ export default function App() {
         <button className={`hk-fab ${undo ? 'lift' : ''}`} onClick={openNew} aria-label={T.newRec}><Plus /></button>
 
         {undo && (
-          <div className="hk-toast" role="status" key={undo.key}>
-            <span><b>🗑️ {undo.title}</b>{undo.sub && <small>{undo.sub}</small>}</span>
+          <div className={`hk-toast ${undo.snapshot ? 'long' : ''}`} role="status" key={undo.key}>
+            <span><b>{undo.icon || '🗑️'} {undo.title}</b>{undo.sub && <small>{undo.sub}</small>}</span>
             <button type="button" onClick={undoDelete}>{T.undo}</button>
           </div>
         )}
@@ -1484,7 +1541,7 @@ export default function App() {
           </div>
         )}
         {dlg && (
-          <div className="hk-overlay top" onClick={() => closeDlg(dlg.kind === 'confirm' ? false : dlg.kind === 'prompt' ? null : undefined)}>
+          <div className="hk-overlay top" onClick={() => closeDlg(dlg.kind === 'confirm' ? false : dlg.kind === 'prompt' || dlg.kind === 'choice' ? null : undefined)}>
             <div className="hk-modal" onClick={(e) => e.stopPropagation()}>
               <p className="hk-dlg-msg">{dlg.message}</p>
               {dlg.kind === 'prompt' && (
@@ -1497,7 +1554,14 @@ export default function App() {
                   style={{ marginBottom: 14 }}
                 />
               )}
-              {dlg.kind === 'alert' ? (
+              {dlg.kind === 'choice' ? (
+                <div className="hk-choices">
+                  {dlg.choices.map((c, i) => (
+                    <button key={c.value} className={c.cls || 'hk-cancel'} onClick={() => closeDlg(c.value)} autoFocus={i === 0}>{c.label}</button>
+                  ))}
+                  <button className="hk-cancel" onClick={() => closeDlg(null)}>{T.cancel}</button>
+                </div>
+              ) : dlg.kind === 'alert' ? (
                 <button className="hk-save" style={{ width: '100%' }} onClick={() => closeDlg()} autoFocus>{T.ok}</button>
               ) : (
                 <div className="hk-two">
