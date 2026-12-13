@@ -262,6 +262,8 @@ const CSS = `
 html, body { margin: 0; padding: 0; display: block; width: 100%; max-width: none; min-width: 0; background: #fff6fb; color-scheme: light; text-align: left; }
 #root { max-width: none; width: 100%; margin: 0; padding: 0; text-align: left; }
 button, input, select { font-family: inherit; }
+button, select, a, input { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, select:focus-visible { outline: 3px solid rgba(155,92,255,.55); outline-offset: 3px; }
 
 .hk { --ink: #1f1a4d; --mute: #6b6a93; position: relative; overflow: hidden; min-height: 100vh; color: var(--ink); font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; padding: 26px 18px 40px; --cyc: 8s; animation: hk-spin var(--cyc) steps(64, end) infinite alternate;
   --p: .5;
@@ -277,6 +279,9 @@ button, input, select { font-family: inherit; }
     radial-gradient(800px 600px at 0% 95%, var(--b4) 0%, transparent 55%),
     #fff7fb; }
 .hk h1, .hk h2, .hk h3, .hk p { margin: 0; }
+.hk p.hk-date { margin: 18px 0 10px 2px; }
+.hk p.hk-dlg-msg { margin: 0 0 16px; }
+.hk p.hk-sub { margin-top: 1px; }
 .hk-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; z-index: 0; will-change: transform; animation: hk-drift 16s ease-in-out infinite alternate; }
 .hk-blob.b1 { width: 340px; height: 340px; background: var(--c3); top: 12%; left: -90px; }
 .hk-blob.b2 { width: 300px; height: 300px; background: var(--c1); top: 40%; right: -80px; animation-delay: -5s; }
@@ -330,7 +335,7 @@ button, input, select { font-family: inherit; }
 .hk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .hk-panel { position: relative; overflow: hidden; border-radius: 26px; padding: 22px; min-height: 240px; display: flex; flex-direction: column; background: #fff; box-shadow: 0 14px 38px rgba(80,60,160,.13); animation: hk-rise .6s .15s cubic-bezier(.2,.8,.2,1) both; transition: transform .3s, box-shadow .3s; }
 .hk-panel:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(80,60,160,.2); }
-.hk-panel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, var(--c1), var(--c4), var(--c2), var(--c5), var(--c3)); }
+.hk-panel::before { content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 5px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--c1), var(--c4), var(--c2), var(--c5), var(--c3)); }
 .hk-panel h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
 .hk-empty { font-size: 13px; color: var(--mute); }
 .hk-stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin-bottom: 18px; background: #eee9ff; }
@@ -344,13 +349,14 @@ button, input, select { font-family: inherit; }
 .hk-bar { margin-top: 7px; height: 9px; border-radius: 999px; background: var(--cs); overflow: hidden; }
 .hk-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--c), var(--c2)); transform-origin: left; animation: hk-grow .9s cubic-bezier(.2,.8,.2,1) both; }
 .hk-chart { flex: 1; min-height: 160px; position: relative; }
+.hk-chart-empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mute); pointer-events: none; }
 
 /* Kayıt listesi */
 .hk-date { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(90deg, var(--d1), var(--d3)); padding: 5px 14px; border-radius: 999px; margin: 18px 0 10px 2px; box-shadow: 0 8px 18px color-mix(in srgb, var(--d3) 35%, transparent); }
 .hk-date small { font-weight: 500; opacity: .85; font-size: 11px; }
 .hk-list { display: flex; flex-direction: column; gap: 10px; }
 .hk-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 20px; padding: 11px 14px 11px 12px; box-shadow: 0 8px 22px rgba(80,60,160,.1); position: relative; overflow: hidden; animation: hk-slide .45s cubic-bezier(.2,.8,.2,1) both; transition: transform .2s, box-shadow .2s; }
-.hk-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg, var(--c), var(--c2)); }
+.hk-item::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: linear-gradient(180deg, var(--c), var(--c2)); }
 .hk-item:nth-child(2) { animation-delay: .05s; } .hk-item:nth-child(3) { animation-delay: .1s; } .hk-item:nth-child(4) { animation-delay: .15s; } .hk-item:nth-child(n+5) { animation-delay: .2s; }
 .hk-item:hover { transform: translateX(5px); box-shadow: 0 14px 30px rgba(80,60,160,.18); }
 .hk-item-l { display: flex; align-items: center; gap: 12px; min-width: 0; padding-left: 6px; }
@@ -389,17 +395,17 @@ button, input, select { font-family: inherit; }
 .hk-fbtn:hover svg { transform: rotate(-15deg) scale(1.2); }
 .hk-file { display: none; }
 
-.hk-fab { position: fixed; right: 30px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; border-radius: 50%; border: 0; background: linear-gradient(135deg, var(--d1), var(--d2), var(--d3)); color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .2s; z-index: 20; box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 55%, transparent); }
-.hk-fab::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--d2); z-index: -1; opacity: 0; animation: hk-ring 2.6s ease-out infinite; }
-.hk-fab:hover { transform: rotate(90deg) scale(1.1); }
-.hk-fab:active { transform: scale(.9); }
-.hk-fab svg { width: 30px; height: 30px; }
+.hk-fab { position: fixed; right: 30px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; border-radius: 50%; border: 0; outline: 0; background: linear-gradient(135deg, var(--d1), var(--d2), var(--d3)) padding-box; background-clip: padding-box; color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform .2s, box-shadow .2s; z-index: 20; isolation: isolate; -webkit-appearance: none; appearance: none; overflow: visible; box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent); animation: hk-pulse 2.6s ease-out infinite; }
+.hk-fab:hover { transform: scale(1.08); box-shadow: 0 16px 34px color-mix(in srgb, var(--d2) 55%, transparent); }
+.hk-fab:active { transform: scale(.94); }
+.hk-fab svg { width: 30px; height: 30px; transition: transform .3s; }
+.hk-fab:hover svg { transform: rotate(90deg); }
 
 /* Pencereler */
 .hk-overlay { position: fixed; inset: 0; background: rgba(48,26,110,.45); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; z-index: 50; animation: hk-fade .2s both; }
 .hk-overlay.top { z-index: 60; }
-.hk-modal { position: relative; overflow: hidden; width: 100%; max-width: 400px; background: #fff; border-radius: 28px; padding: 28px 24px 24px; box-shadow: 0 30px 70px rgba(48,26,110,.4); animation: hk-pop .3s cubic-bezier(.2,1.2,.3,1) both; color: var(--ink); }
-.hk-modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: linear-gradient(90deg, var(--c1), var(--c4), var(--c2), var(--c5), var(--c3)); }
+.hk-modal { position: relative; overflow: hidden; width: 100%; max-width: 400px; background: #fff; border-radius: 28px; padding: 28px 24px 24px; box-shadow: 0 30px 70px rgba(48,26,110,.4); animation: hk-pop .3s cubic-bezier(.2,1.2,.3,1) both; color: var(--ink); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.hk-modal::before { content: ''; position: absolute; top: 0; left: 26px; right: 26px; height: 6px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--c1), var(--c4), var(--c2), var(--c5), var(--c3)); }
 .hk-modal h3 { font-size: 19px; font-weight: 800; margin-bottom: 16px; }
 .hk-dlg-msg { font-size: 14px; line-height: 1.55; margin: 0 0 16px; white-space: pre-line; font-weight: 500; }
 .hk-form { display: flex; flex-direction: column; gap: 13px; }
@@ -425,7 +431,7 @@ button, input, select { font-family: inherit; }
 @keyframes hk-flow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @keyframes hk-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-5deg); } }
 @keyframes hk-drift { to { transform: translate(60px, 40px) scale(1.2); } }
-@keyframes hk-ring { from { transform: scale(1); opacity: .5; } to { transform: scale(1.55); opacity: 0; } }
+@keyframes hk-pulse { 0% { box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent), 0 0 0 0 color-mix(in srgb, var(--d2) 40%, transparent); } 70%,100% { box-shadow: 0 12px 28px color-mix(in srgb, var(--d2) 45%, transparent), 0 0 0 16px color-mix(in srgb, var(--d2) 0%, transparent); } }
 @keyframes hk-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hk-pop { from { opacity: 0; transform: scale(.9) translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes hk-spin { from { --p: 0; } to { --p: 1; } }
@@ -445,6 +451,7 @@ button, input, select { font-family: inherit; }
   .hk-stat .lbl { font-size: 11.5px; gap: 5px; }
   .hk-stat b { font-size: 19px; }
   .hk-fab { right: 18px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .hk-icon-btn { padding: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hk, .hk *, .hk::before, .hk::after, .hk *::before, .hk *::after { animation: none !important; transition: none !important; }
@@ -659,7 +666,6 @@ export default function App() {
           borderRadius: 6,
           barPercentage: 0.72,
           categoryPercentage: 1,
-          minBarLength: 3,
         },
       ],
     };
@@ -927,6 +933,7 @@ export default function App() {
               <h3>{T.daily}</h3>
               <div className="hk-chart">
                 <Bar data={chartData} options={chartOptions} />
+                {monthlyExpense === 0 && <p className="hk-chart-empty">{T.noSpend}</p>}
               </div>
             </div>
           </div>
